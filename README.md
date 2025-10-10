@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## 프로젝트 구성
 
-## Getting Started
+- **웹 프레임워크**: Next.js 15 (App Router)
+- **언어/런타임**: TypeScript, React 19
+- **UI**: Tailwind CSS, Radix UI, Shadcn UI 컴포넌트
+- **상태/데이터**: TanStack Query v5, tRPC v11 (RSC/Client 혼합)
+- **인증**: Clerk (`@clerk/nextjs`), 미들웨어로 보호 라우팅(`src/middleware.ts`)
+- **DB/ORM**: PostgreSQL (Neon), Drizzle ORM/Kit
+- **웹훅**: Clerk Webhook → 사용자 생성/수정/삭제 동기화(`src/app/api/users/webhook/route.ts`)
+- **라우팅**:
+  - 홈: `src/app/(home)/page.tsx` + `HydrateClient`로 tRPC 사전패칭
+  - 보호 페이지: `src/app/(home)/protected/page.tsx` (Clerk 미들웨어 보호)
+  - tRPC 핸들러: `src/app/api/trpc/[trpc]/route.ts`
+- **TRPC 서버 초기화**: `src/trpc/init.ts`, 라우터: `src/trpc/routers/_app.ts`
+- **DB 스키마**: `src/db/schema.ts`
 
-First, run the development server:
+## 프로젝트 프로그램 설치방법
+
+1. 저장소 클론 및 의존성 설치
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <REPO_URL>
+cd youtube-clone-coding
+bun install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. 환경변수 설정(`.env.local`)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+DATABASE_URL=postgres://<user>:<password>@<host>/<db>?sslmode=require
+CLERK_PUBLISHABLE_KEY=pk_...
+CLERK_SECRET_KEY=sk_...
+CLERK_SIGNING_SECRET=whsec_... # Clerk Webhook 서명 검증용
+VERCEL_URL=localhost:3000 # 배포 시 플랫폼에서 자동 설정
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. Drizzle 설정 및 마이그레이션
 
-## Learn More
+```bash
+# drizzle.config.ts 는 이미 설정되어 있습니다
+# 필요 시 drizzle-kit 명령 사용 예시
+bunx drizzle-kit generate
+bunx drizzle-kit migrate
+```
 
-To learn more about Next.js, take a look at the following resources:
+## 프로젝트 프로그램 사용법
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+로컬 개발 서버 실행:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+bun dev # 또는 npm run dev / yarn dev / bun dev
+```
 
-## Deploy on Vercel
+Clerk Webhook 개발용 터널(옵션):
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+bun dev:all # dev 서버 + ngrok 동시 실행
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 참고 및 출처
+
+- Next.js 문서: https://nextjs.org/docs
+- tRPC 문서: https://trpc.io/docs
+- TanStack Query v5: https://tanstack.com/query/latest/docs
+- Clerk Docs: https://clerk.com/docs
+- Drizzle ORM/Kit: https://orm.drizzle.team/
+- Radix UI: https://www.radix-ui.com/
